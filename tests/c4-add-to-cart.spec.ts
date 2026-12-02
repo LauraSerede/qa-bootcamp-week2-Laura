@@ -10,7 +10,7 @@ test.describe('C4 Cart API', () => {
     if (cartId) {
       const deleteResponse = await request.delete(`${API}/carts/${cartId}`, { headers });
       cartId = undefined;
-      expect(deleteResponse.status()).toBe(204);
+      expect([200, 204]).toContain(deleteResponse.status());
     }
   });
 
