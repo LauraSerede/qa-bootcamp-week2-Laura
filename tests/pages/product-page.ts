@@ -16,9 +16,23 @@ export class ProductPage {
 
   async open(productName: string) {
     await this.page.goto('/', { waitUntil: 'domcontentloaded' });
-    await this.page.getByRole('heading', { name: productName, level: 5 }).click();
+    await this.page.locator('[data-test="product-name"]', { hasText: productName }).click();
     // Wait for the product page itself, not a fixed time.
     await this.page.getByRole('heading', { name: productName, level: 1 }).waitFor();
+  }
+
+  // Opens the first product on the home page that has no out-of-stock badge, so the test
+  // doesn't break when the shared demo data changes which products are in stock.
+  async openFirstInStock(): Promise<string> {
+    await this.page.goto('/', { waitUntil: 'domcontentloaded' });
+    const inStockCard = this.page
+      .locator('a[href^="/product/"]')
+      .filter({ hasNot: this.page.locator('[data-test="out-of-stock"]') })
+      .first();
+    const productName = ((await inStockCard.locator('[data-test="product-name"]').textContent()) ?? '').trim();
+    await inStockCard.click();
+    await this.page.getByRole('heading', { name: productName, level: 1 }).waitFor();
+    return productName;
   }
 
   async setQuantity(quantity: number) {

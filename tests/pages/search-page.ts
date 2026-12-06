@@ -10,7 +10,7 @@ export class SearchPage {
     this.page = page;
     this.searchBox = page.getByRole('textbox', { name: 'Search' });
     this.searchButton = page.getByRole('button', { name: 'Search', exact: true });
-    this.productNames = page.getByRole('heading', { level: 5 });
+    this.productNames = page.locator('[data-test="product-name"]');
   }
 
   async goto() {
